@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>📦 Package Redelivery</title>
+  <style>
+    /* Reset & Base */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    /* Main Card */
+    .container {
+      max-width: 400px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 28px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+      overflow: hidden;
+      margin: 10px 0;
+      border: 1px solid rgba(0, 0, 0, 0.04);
+    }
+
+    /* ---- DEMO DISCLAIMER (Permanent & highly visible) ---- */
+    .demo-banner {
+      background: #d32f2f;
+      color: #ffffff;
+      text-align: center;
+      padding: 12px 16px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      border-bottom: 3px solid #b71c1c;
+      text-transform: uppercase;
+      word-break: break-word;
+    }
+    .demo-banner span {
+      background: #ffeb3b;
+      color: #000;
+      padding: 2px 10px;
+      border-radius: 20px;
+      margin: 0 4px;
+    }
+
+    /* Header (Brand impersonation) */
+    .header {
+      background: #1a4b8c; /* USPS-like blue */
+      padding: 20px 20px 16px;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header .icon {
+      font-size: 2.2rem;
+      line-height: 1;
+    }
+    .header .title-group h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .header .title-group p {
+      font-size: 0.75rem;
+      opacity: 0.85;
+      font-weight: 400;
+      margin-top: 2px;
+    }
+    .header .badge {
+      margin-left: auto;
+      background: #ffb300;
+      color: #1a1a1a;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 30px;
+      text-transform: uppercase;
+    }
+
+    /* Alert / Urgency */
+    .alert-box {
+      background: #fff8e1;
+      border-left: 5px solid #ff8f00;
+      padding: 14px 18px;
+      margin: 16px 18px 10px;
+      border-radius: 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .alert-box .emoji {
+      font-size: 1.4rem;
+      margin-top: 2px;
+    }
+    .alert-box .text {
+      font-size: 0.9rem;
+      color: #3e2c0a;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    .alert-box .text small {
+      font-weight: 400;
+      opacity: 0.7;
+      display: block;
+      margin-top: 4px;
+      font-size: 0.8rem;
+    }
+
+    /* Tracking info */
+    .tracking {
+      background: #f8f9fc;
+      margin: 4px 18px 16px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      border: 1px dashed #b0c4de;
+    }
+    .tracking .label {
+      color: #555;
+    }
+    .tracking .value {
+      font-weight: 700;
+      color: #1a4b8c;
+      letter-spacing: 0.5px;
+    }
+
+    /* Form */
+    .form-group {
+      padding: 0 18px 8px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 5px;
+      letter-spacing: 0.2px;
+    }
+
+    .field label .required {
+      color: #d32f2f;
+      margin-left: 2px;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1rem;
+      border: 1.5px solid #dce0e5;
+      border-radius: 14px;
+      background: #fafbfc;
+      transition: 0.2s ease;
+      color: #1e1e1e;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: #1a4b8c;
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(26, 75, 140, 0.1);
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 60px;
+      font-family: inherit;
+    }
+
+    /* Pre-filled dummy data style (subtle hint) */
+    .field input, 
+    .field textarea {
+      color: #1a1a1a;
+      font-weight: 500;
+    }
+
+    /* CTA Button */
+    .actions {
+      padding: 8px 18px 24px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 16px;
+      background: #1a4b8c;
+      color: white;
+      border: none;
+      border-radius: 60px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: 0.15s ease;
+      box-shadow: 0 6px 14px rgba(26, 75, 140, 0.25);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-submit:active {
+      transform: scale(0.97);
+      background: #0f3b6b;
+      box-shadow: 0 2px 6px rgba(26, 75, 140, 0.2);
+    }
+
+    .btn-submit .fee {
+      font-weight: 400;
+      opacity: 0.9;
+      font-size: 0.9rem;
+    }
+
+    /* Footer / small print */
+    .footer-note {
+      text-align: center;
+      padding: 0 18px 20px;
+      font-size: 0.65rem;
+      color: #999;
+      line-height: 1.5;
+    }
+    .footer-note a {
+      color: #666;
+      text-decoration: none;
+    }
+
+    /* Mobile micro-adjustments */
+    @media (max-width: 420px) {
+      .header .title-group h1 {
+        font-size: 1.2rem;
+      }
+      .alert-box .text {
+        font-size: 0.82rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    
+    <!-- PERMANENT DEMO WARNING (visible at all times) -->
+    <div class="demo-banner">
+      ⚠️ <span>EDUCATIONAL DEMO</span> ⚠️ <br>
+      DO NOT enter real personal data. Pre-filled dummy values only.
+    </div>
+
+    <!-- Brand Header (Spoofing USPS) -->
+    <div class="header">
+      <div class="icon">📮</div>
+      <div class="title-group">
+        <h1>USPS Priority</h1>
+        <p>United States Postal Service</p>
+      </div>
+      <div class="badge">⚠️ HOLD</div>
+    </div>
+
+    <!-- Urgency Alert -->
+    <div class="alert-box">
+      <div class="emoji">🚨</div>
+      <div class="text">
+        Incomplete address detected.
+        <small>Your package cannot be delivered. Confirm details &amp; pay redelivery fee ($3.99) within 24hrs to avoid return.</small>
+      </div>
+    </div>
+
+    <!-- Fake Tracking -->
+    <div class="tracking">
+      <span class="label">📦 Tracking #</span>
+      <span class="value">JN-8843-USA</span>
+    </div>
+
+    <!-- The Phishing Form (Pre-filled with dummy credit card & SSN data) -->
+    <form id="demoForm" onsubmit="return handleSubmit(event)">
+      <div class="form-group">
+        
+        <!-- 1. FULL NAME (Pre-filled) -->
+        <div class="field">
+          <label for="fullName">Full Name <span class="required">*</span></label>
+          <input type="text" id="fullName" name="fullName" 
+                 value="Homer J. Simpson" 
+                 placeholder="e.g. John Doe" required>
+        </div>
+
+        <!-- 2. HOME ADDRESS (Pre-filled) -->
+        <div class="field">
+          <label for="homeAddress">Home Address <span class="required">*</span></label>
+          <textarea id="homeAddress" name="homeAddress" 
+                    rows="2" placeholder="Street, City, State, ZIP" required>742 Evergreen Terrace, Springfield, IL 62701</textarea>
+        </div>
+
+        <!-- 3. CREDIT CARD NUMBER (Pre-filled with dummy test number) -->
+        <div class="field">
+          <label for="creditCard">Credit / Debit Card Number <span class="required">*</span></label>
+          <input type="text" id="creditCard" name="creditCard" 
+                 value="4111 1111 1111 1111" 
+                 placeholder="1234 5678 9012 3456" required>
+        </div>
+
+        <!-- 4. SOCIAL SECURITY NUMBER (Pre-filled with dummy SSN) -->
+        <div class="field">
+          <label for="ssn">Social Security Number (SSN) <span class="required">*</span></label>
+          <input type="text" id="ssn" name="ssn" 
+                 value="987-65-4321" 
+                 placeholder="XXX-XX-XXXX" required>
+        </div>
+
+      </div>
+
+      <!-- Submit Button -->
+      <div class="actions">
+        <button type="submit" class="btn-submit">
+          Pay Redelivery Fee <span class="fee">($3.99)</span>
+          <span style="font-size:1.2rem;">→</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- Footer -->
+    <div class="footer-note">
+      <p>By continuing you agree to the terms of service. <br>
+      <a href="#">Privacy Policy</a> · <a href="#">Help Center</a></p>
+      <p style="margin-top:6px; color:#ccc;">⏳ Session expires in 09:59</p>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * DEMO SUBMIT HANDLER
+     * This function ONLY shows an alert with the captured dummy data.
+     * It prevents the form from actually sending data anywhere.
+     */
+    function handleSubmit(event) {
+      // Prevent page reload / actual POST
+      event.preventDefault();
+
+      // Capture the values from the pre-filled fields
+      const name = document.getElementById('fullName').value;
+      const address = document.getElementById('homeAddress').value;
+      const card = document.getElementById('creditCard').value;
+      const ssn = document.getElementById('ssn').value;
+
+      // Build a demo output message
+      const message = 
+        `📋 [DEMO] Form Data Captured (Client-Side Only)\n\n` +
+        `👤 Name: ${name}\n` +
+        `🏠 Address: ${address}\n` +
+        `💳 Credit Card: ${card}\n` +
+        `🆔 SSN: ${ssn}\n\n` +
+        `✅ This is a simulation. No data was sent or stored.`;
+
+      // Show the popup
+      alert(message);
+
+      // Optional: Log to console for developer visibility
+      console.log('=== DEMO PHISHING FORM SUBMISSION ===');
+      console.log('Name:', name);
+      console.log('Address:', address);
+      console.log('Credit Card:', card);
+      console.log('SSN:', ssn);
+      console.log('=======================================');
+
+      // Return false to keep the demo clean
+      return false;
+    }
+  </script>
+
+</body>
+</html>
